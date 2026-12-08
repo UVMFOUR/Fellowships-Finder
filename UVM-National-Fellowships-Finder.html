@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UVM National Fellowships Finder | FOUR</title>
+<style>
+  :root {
+    --fg: #1f2421; --muted: #5b625e; --bg: #ffffff; --panel: #f6f7f5; --line: #d9ddd8;
+    --accent: #154734; --accent-soft: #e3ece7; --warn: #8a5a00; --warn-bg: #fff7e6; --ok: #1c6b3a;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 2rem; margin: 0; color: var(--accent); }
+  h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 6px 0 0; max-width: 75ch; }
+  .lede b { color: var(--fg); }
+  .disclaimer { margin: 14px 0 0; padding: 10px 14px; background: var(--warn-bg); border: 1px solid #e8c98a; border-left: 5px solid var(--warn); border-radius: var(--radius); font-size: .92rem; max-width: 95ch; }
+  .disclaimer strong { color: var(--warn); }
+  a { color: var(--accent); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .tile-label { font-size: .85rem; color: var(--muted); }
+  .tile-num { font-family: Georgia, serif; font-size: 2rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .sub { font-size: .85rem; color: var(--muted); margin: 0 0 12px; }
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 10px; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; }
+  .bar-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bar-label { font-size: .88rem; }
+  .bar-track { position: relative; height: 26px; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; min-width: 2px; }
+  .bar-row.dim .bar-fill { background: #b9c4bd; }
+  .bar-val { position: absolute; top: 3px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .next { list-style: none; margin: 0; padding: 0; }
+  .next li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .next li:last-child { border-bottom: 0; }
+  .when { color: var(--muted); font-size: .85rem; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  .when.warn { color: var(--warn); }
+  .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; background: var(--accent-soft); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: var(--radius); padding: 16px; }
+  .help p { margin: 0 0 6px; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; margin-top: 8px; }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .filters select, .filters input, .btn { font: inherit; font-size: .95rem; color: var(--fg); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%; }
+  .btn { cursor: pointer; width: auto; }
+  .count { font-size: .85rem; color: var(--muted); margin: 12px 0 8px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; min-width: 1250px; font-size: .92rem; background: #fff; }
+  th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; white-space: nowrap; }
+  td { vertical-align: top; padding: 10px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  td.name { min-width: 210px; font-weight: 600; }
+  td.apply { min-width: 170px; }
+  td.elig { min-width: 240px; font-size: .85rem; color: var(--muted); }
+  td.contact { min-width: 190px; font-size: .85rem; word-break: break-word; }
+  .note { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 3px; }
+  .pill { display: inline-block; font-size: .78rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin: 0 4px 4px 0; white-space: nowrap; color: var(--fg); background: #fff; }
+  .badge { display: inline-block; margin-top: 4px; font-size: .78rem; border-radius: 999px; padding: 0 8px; border: 1px solid currentColor; white-space: nowrap; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+  .link { display: inline-block; white-space: nowrap; font-size: .82rem; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin: 0 4px 4px 0; text-decoration: none; background: #fff; }
+  .link.primary { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+  details { font-size: .88rem; color: var(--muted); }
+  details summary { cursor: pointer; }
+  details li, details p { max-width: 90ch; }
+  .footer { font-size: .8rem; color: var(--muted); }
+  @media (max-width: 520px) { .bar-row { grid-template-columns: 1fr; gap: 2px; } h1 { font-size: 1.6rem; } }
+  @media print {
+    .filters, .btn { display: none; }
+    .tablewrap { overflow: visible; border: 0; }
+    table { min-width: 0; font-size: .75rem; }
+    th { position: static; }
+    .link::after { content: " " attr(href); font-weight: 400; word-break: break-all; white-space: normal; }
+    .link.primary { background: none; color: var(--fg); }
+  }
+  .bad { color: #9b1c1c; }
+  td.small { font-size: .85rem; }
+  td.dl { min-width: 230px; font-size: .85rem; }
+  .pill.focus { border-color: var(--ok); color: var(--ok); }
+  table { min-width: 1200px; }
+  .bar-row { grid-template-columns: 200px 1fr; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>UVM National Fellowships Finder</h1>
+    <p class="lede" id="lede"></p>
+    <p class="disclaimer"><strong>Please verify before you apply.</strong> This dashboard was compiled with the assistance of AI from public UVM and program web pages and may contain errors or outdated information. Deadlines marked "expected" are based on last year's cycle or other universities' calendars. Always confirm details on the official program site and with FOUR before applying or advising students. Questions about this dashboard: <a href="mailto:FOUR@uvm.edu">FOUR@uvm.edu</a>.</p>
+  </header>
+
+  <section class="tiles" aria-label="Summary counts">
+    <div class="card"><div class="tile-label">All fellowships</div><div class="tile-num" id="t-total"></div></div>
+    <div class="card"><div class="tile-label">FOUR "Fellowships in Focus"</div><div class="tile-num" id="t-focus"></div></div>
+    <div class="card"><div class="tile-label">Deadline in next 90 days</div><div class="tile-num" id="t-soon"></div></div>
+    <div class="card"><div class="tile-label">Require UVM nomination</div><div class="tile-num" id="t-nom"></div></div>
+    <div class="card"><div class="tile-label">Open to non-U.S. citizens</div><div class="tile-num" id="t-noncit"></div></div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>What they fund</h2>
+      <p class="sub">Fellowships by type (many fall under more than one). Click a bar to filter the table.</p>
+      <div class="bars" id="bars" role="group" aria-label="Filter by type"></div>
+    </div>
+    <div class="card">
+      <h2>Next deadlines</h2>
+      <p class="sub">Soonest first. Awards that need a UVM nomination are marked. Dates starting with ~ are estimates.</p>
+      <ul class="next" id="next"></ul>
+    </div>
+  </section>
+
+  <section class="help">
+    <div>
+      <h2>Thinking about a fellowship?</h2>
+      <p class="sub" style="margin:0">Start early. Most applications need several letters of recommendation and months of drafting, and awards that require a UVM nomination have campus deadlines well before the national ones. If you hear about a fellowship late, ask FOUR anyway.</p>
+    </div>
+    <div>
+      <p><strong>Undergraduate awards</strong> (Goldwater, Truman, Udall, Boren, CLS and similar): Katie Alexander, <a href="mailto:catherine.c.alexander@uvm.edu">catherine.c.alexander@uvm.edu</a></p>
+      <p><strong>Post-bachelor's awards</strong> (Fulbright, Rhodes, Marshall and similar): Scott Clark, <a href="mailto:scott.clark@uvm.edu">scott.clark@uvm.edu</a></p>
+      <p><strong>Summer research (NSF REUs):</strong> Melissa Parr, <a href="mailto:melissa.parr@uvm.edu">melissa.parr@uvm.edu</a></p>
+      <p><strong>General questions:</strong> <a href="mailto:FOUR@uvm.edu">FOUR@uvm.edu</a> &middot; <a href="https://www.uvm.edu/honorscollege/four/fellowships" target="_blank" rel="noopener">FOUR Fellowships page &#8599;</a></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Find a fellowship</h2>
+    <div class="filters">
+      <label>Search<input id="g-q" type="search" placeholder="Name, field, country&hellip;"></label>
+      <label>I am a&hellip;
+        <select id="g-year"><option value="">Any class year</option><option>First-year</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Alumni</option></select>
+      </label>
+      <label>What it funds<select id="g-cat"><option value="">Anything</option></select></label>
+      <label>Where
+        <select id="g-where"><option value="">Anywhere</option><option value="us">In the U.S.</option><option value="abroad">Abroad</option></select>
+      </label>
+      <label>Field of study
+        <select id="g-field"><option value="">Any field</option><option>STEM</option><option>Social sciences</option><option>Arts &amp; humanities</option><option>Environment</option><option>Public service &amp; policy</option></select>
+      </label>
+      <label>Eligibility
+        <select id="g-cit"><option value="">Any</option><option value="non">Open to non-U.S. citizens</option><option value="need">For students with financial need</option></select>
+      </label>
+      <label>UVM nomination
+        <select id="g-nom"><option value="">Either</option><option value="Yes">Nomination required</option><option value="No">Apply directly</option></select>
+      </label>
+      <label>Deadline status
+        <select id="g-status">
+          <option value="">Any status</option>
+          <option value="upcoming">Upcoming this cycle</option>
+          <option>Confirmed</option>
+          <option>Expected (last cycle / peer schools)</option>
+          <option>Closed this cycle; next round later in 2027</option>
+          <option>Paused / uncertain</option>
+        </select>
+      </label>
+      <label>Show
+        <select id="g-list">
+          <option value="">All fellowships</option>
+          <option value="focus">FOUR "Fellowships in Focus" only</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="g-sort"><option value="deadline">Next deadline</option><option value="value">Largest stated award</option><option value="name">Name (A&ndash;Z)</option></select>
+      </label>
+      <button class="btn" id="g-reset" type="button">Clear filters</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Fellowship</th><th scope="col">Apply / Info</th><th scope="col">Who can apply</th><th scope="col">What it funds</th>
+          <th scope="col">Award</th><th scope="col">Deadlines</th><th scope="col">UVM contact</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details>
+    <summary>About this data</summary>
+    <p>Compiled with AI assistance in December 2026 from FOUR's Fellowships pages ("Fellowships in Focus" and "Other Fellowships"), official program websites, and other universities' published 2026-27 calendars.</p>
+    <ul>
+      <li>"Confirmed": the program has posted the date. "Expected": based on last year's cycle or other universities' calendars. "Closed this cycle": this year's deadline has passed, and the date shown is the typical timing of the next round.</li>
+      <li>UVM campus deadlines come from FOUR's pages, which list the 2025-26 cycle. They are assumed to repeat on the same dates.</li>
+      <li>Not included: the US-Ireland Alliance (Mitchell) Scholarship, which is paused for lack of funding; the Churchill Scholarship, because UVM's eligibility as a participating institution wasn't confirmed; and the Payne Fellowship, whose status is unclear after the USAID changes.</li>
+    </ul>
+  </details>
+  <p class="footer">Data as of December 8, 2026. Office of Fellowships, Opportunities &amp; Undergraduate Research (FOUR), University of Vermont.</p>
+</main>
+
+<script id="data" type="application/json">{"rows": [{"id": "fulbright", "name": "Fulbright U.S. Student Program", "sponsor": "U.S. Dept. of State (IIE)", "category": "Graduate study; Research; Teaching abroad", "class_years": "Senior; Alumni", "where": "Abroad (140+ countries)", "value": "Full year abroad: travel, living stipend, health coverage", "value_max": null, "citizenship": "U.S. citizen or national", "open_to_non_citizens": "No", "nomination": "Campus review + interview required for UVM applicants", "campus_deadline": "Sep 1 (typical); Intent to Apply soft deadline May 1", "national_deadline": "Early Oct 2027 (2027-28 round closed Oct 6, 2026)", "deadline_sort": "2027-09-01", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/fulbright-us-student-programs", "official_url": "https://us.fulbrightonline.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "Start in spring of junior year; drafts due to FOUR in June/July.", "intent_form": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=WHcXHGtN3EOq6zucQlYpZ1CBzTZQ6mBOnCUxs9mCwB5UQ1VLVjZGMDdJQzI4Vk9QQ1EyUDVFTUgzUS4u", "nomination_required": "Yes", "field_of_study": "Any field", "need_based": "No"}, {"id": "goldwater", "name": "Goldwater Scholarship", "sponsor": "Barry Goldwater Scholarship Foundation", "category": "Undergraduate tuition; Research", "class_years": "Sophomore; Junior", "where": "U.S.", "value": "Up to $7,500 per remaining undergrad year", "value_max": 15000, "citizenship": "U.S. citizen, national, or permanent resident", "open_to_non_citizens": "No", "nomination": "Required; UVM may nominate up to 4", "campus_deadline": "First Friday in December (Dec 4, 2026 has passed)", "national_deadline": "Jan 29, 2027 (5 pm CT)", "deadline_sort": "2027-01-29", "deadline_status": "Confirmed", "link": "https://www.uvm.edu/honorscollege/four/goldwater-scholarship", "official_url": "https://goldwater.scholarsapply.org/", "contact": "Prof. Rory Waterman, UVM Goldwater Faculty Advisor; essays to FOUR@uvm.edu", "contact_email": "rory.waterman@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "UVM campus deadline has passed for 2027; FOUR says to ask anyway if you hear about an award late. Min. 3.0 GPA; research career in STEM.", "intent_form": null, "nomination_required": "Yes", "field_of_study": "STEM", "need_based": "No"}, {"id": "truman", "name": "Truman Scholarship", "sponsor": "Harry S. Truman Scholarship Foundation", "category": "Graduate study; Public service", "class_years": "Junior", "where": "U.S.", "value": "$30,000 for graduate school + leadership programming", "value_max": 30000, "citizenship": "U.S. citizen or national", "open_to_non_citizens": "No", "nomination": "Required; UVM may nominate up to 5", "campus_deadline": "Nov 15 (passed for 2027)", "national_deadline": "Feb 2, 2027 (11:59 pm)", "deadline_sort": "2027-02-02", "deadline_status": "Confirmed", "link": "https://www.uvm.edu/honorscollege/four/truman-scholarship", "official_url": "https://www.truman.gov/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "For students committed to public service careers. Next UVM campus round: fall 2027.", "intent_form": "https://forms.office.com/Pages/ResponsePage.aspx?id=WHcXHGtN3EOq6zucQlYpZ7RIJpLZ4D5Bh_TZLJYUT29UQjU0NVY3MldFWEkwQ0I1QUhXQkcxUkdSRi4u", "nomination_required": "Yes", "field_of_study": "Public service & policy", "need_based": "No"}, {"id": "udall", "name": "Udall Undergraduate Scholarship", "sponsor": "Udall Foundation", "category": "Undergraduate tuition; Environment; Tribal policy & Native health", "class_years": "Sophomore; Junior", "where": "U.S.", "value": "Up to $7,000 + Udall orientation", "value_max": 7000, "citizenship": "U.S. citizen, national, or permanent resident (check udall.gov)", "open_to_non_citizens": "No", "nomination": "Required; UVM may nominate up to 8", "campus_deadline": "Jan 15, 2027 (based on last cycle)", "national_deadline": "~Mar 4, 2027 (per peer schools)", "deadline_sort": "2027-01-15", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/udall-scholarships", "official_url": "https://www.udall.gov/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "", "intent_form": "https://forms.office.com/Pages/ResponsePage.aspx?id=WHcXHGtN3EOq6zucQlYpZ7RIJpLZ4D5Bh_TZLJYUT29UNFVHVlNQWE41NlRJUE5VUExQM0JRSEZPNS4u", "nomination_required": "Yes", "field_of_study": "Environment; Public service & policy", "need_based": "No"}, {"id": "boren", "name": "Boren Scholarship", "sponsor": "National Security Education Program (IIE)", "category": "Language & culture; Study abroad", "class_years": "First-year; Sophomore; Junior; Senior", "where": "Abroad (regions critical to U.S. security)", "value": "Up to $25,000", "value_max": 25000, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Jan 27, 2027 (per peer schools)", "deadline_sort": "2027-01-27", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/boren-scholarship", "official_url": "https://www.borenawards.org/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "Recipients owe at least one year of federal service in national security.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "cls", "name": "Critical Language Scholarship (CLS)", "sponsor": "U.S. Dept. of State (American Councils)", "category": "Language & culture; Study abroad", "class_years": "Sophomore; Junior; Senior; Graduate", "where": "Abroad (summer)", "value": "Fully funded summer language program", "value_max": null, "citizenship": "U.S. citizen or national", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Closed Nov 17, 2026; next ~mid-Nov 2027", "deadline_sort": "2027-11-15", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/critical-language-scholarships", "official_url": "https://clscholarship.org/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "One language per applicant. Must have completed one year of college by program start.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "fulbright-uk", "name": "Fulbright UK Summer Institutes", "sponsor": "US-UK Fulbright Commission", "category": "Study abroad; Language & culture", "class_years": "First-year; Sophomore", "where": "Abroad (UK, 2-4 weeks)", "value": "Tuition, room & board covered; student pays airfare & insurance", "value_max": null, "citizenship": "U.S. citizen with U.S. passport", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Feb 2, 2027", "deadline_sort": "2027-02-02", "deadline_status": "Confirmed", "link": "https://www.uvm.edu/honorscollege/four/fulbright-uk-summer-institutes", "official_url": "https://fulbright.org.uk/going-to-the-uk/uk-summer-institutes", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "For students with little or no travel outside North America; need 2+ years of college left.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "gilman", "name": "Gilman Scholarship", "sponsor": "U.S. Dept. of State (IIE)", "category": "Study abroad", "class_years": "First-year; Sophomore; Junior; Senior", "where": "Abroad", "value": "Up to $5,000 (more with critical-language supplement)", "value_max": 5000, "citizenship": "U.S. citizen or national; Pell Grant recipient", "open_to_non_citizens": "No", "nomination": "Study-abroad and financial-aid advisor certification", "campus_deadline": "Talk to UVM Office of International Education first", "national_deadline": "~Feb 25, 2027 for programs May 2027-Apr 2028 (per peer schools)", "deadline_sort": "2027-02-25", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/gilman-scholarship", "official_url": "https://www.gilmanscholarship.org/", "contact": "UVM Office of International Education (study abroad advisor)", "contact_email": null, "fellowship_in_focus": "Yes", "on_four_site": "Yes", "notes": "FOUR's page refers students to the Office of International Education for deadlines.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "Yes"}, {"id": "beinecke", "name": "Beinecke Scholarship", "sponsor": "Sperry Fund", "category": "Graduate study", "class_years": "Junior", "where": "U.S. or abroad", "value": "$35,000 total ($5,000 before + $30,000 during grad school)", "value_max": 35000, "citizenship": "U.S. citizen or permanent resident; need-based aid history", "open_to_non_citizens": "No", "nomination": "Required; UVM may nominate 1", "campus_deadline": "Feb 1, 2027 (based on last cycle)", "national_deadline": "~Mar 26, 2027 (per peer schools)", "deadline_sort": "2027-02-01", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://beineckescholarship.org/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "For grad study in the arts, humanities, or social sciences.", "intent_form": null, "nomination_required": "Yes", "field_of_study": "Arts & humanities; Social sciences", "need_based": "Yes"}, {"id": "coro", "name": "Coro Fellowship in Public Affairs", "sponsor": "Coro", "category": "Public service; Leadership", "class_years": "Senior; Alumni", "where": "U.S. (several cities)", "value": "9-month paid leadership fellowship", "value_max": null, "citizenship": "Not stated on FOUR page", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Late Jan / early Feb 2027 (check site)", "deadline_sort": "2027-02-01", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.corofellowship.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Public service & policy", "need_based": "No"}, {"id": "daad-rise", "name": "DAAD RISE Germany", "sponsor": "German Academic Exchange Service", "category": "Research; Study abroad", "class_years": "Sophomore; Junior", "where": "Abroad (Germany, summer)", "value": "Monthly stipend + housing help; 10-12 week research internship", "value_max": null, "citizenship": "Students at North American, UK or Irish universities", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Closed Nov 30, 2026 (references due Dec 15, 2026); next opens Oct 15, 2027", "deadline_sort": "2027-11-30", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.daad.de/rise/en/rise-germany/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Biology, chemistry, physics, earth sciences, engineering, computer science.", "intent_form": null, "nomination_required": "No", "field_of_study": "STEM", "need_based": "No"}, {"id": "fao", "name": "FAO Schwarz Fellowship", "sponsor": "FAO Schwarz Family Foundation", "category": "Public service; Paid job placement", "class_years": "Senior", "where": "U.S. (Boston, NYC, Philadelphia)", "value": "Two-year paid nonprofit position", "value_max": null, "citizenship": "Not stated on FOUR page", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Feb 1, 2027 (check site)", "deadline_sort": "2027-02-01", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.faoschwarzfellowship.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Public service & policy", "need_based": "No"}, {"id": "gaither", "name": "James C. Gaither Junior Fellows", "sponsor": "Carnegie Endowment for International Peace", "category": "Research; Public policy; Paid job placement", "class_years": "Senior; Alumni", "where": "U.S. (Washington, DC)", "value": "One-year paid research assistantship", "value_max": null, "citizenship": "Not stated on FOUR page", "open_to_non_citizens": "No", "nomination": "Required; UVM may nominate up to 2", "campus_deadline": "Sep 15 (passed for 2027)", "national_deadline": "~Jan 15, 2027 (nominees only)", "deadline_sort": "2027-09-15", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://carnegieendowment.org/james-c-gaither-junior-fellows-program", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "Yes", "field_of_study": "Public service & policy; Social sciences", "need_based": "No"}, {"id": "gates", "name": "Gates Cambridge Scholarship", "sponsor": "Gates Cambridge Trust", "category": "Graduate study", "class_years": "Senior; Alumni", "where": "Abroad (UK, Cambridge)", "value": "Full cost of graduate study at Cambridge", "value_max": null, "citizenship": "Any non-UK citizen", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "U.S. round ~mid-Oct 2027", "deadline_sort": "2027-10-14", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.gatescambridge.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "jet", "name": "JET Programme", "sponsor": "Government of Japan", "category": "Teaching abroad", "class_years": "Senior; Alumni", "where": "Abroad (Japan)", "value": "Paid 12-month teaching/coordinator post, renewable", "value_max": null, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Typically mid-Nov (2027-28 round likely closed); next ~Nov 2027", "deadline_sort": "2027-11-15", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://jetprogramusa.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "knight-hennessy", "name": "Knight-Hennessy Scholars", "sponsor": "Stanford University", "category": "Graduate study; Leadership", "class_years": "Senior; Alumni", "where": "U.S. (Stanford)", "value": "Up to 3 years of full funding for any Stanford graduate program", "value_max": null, "citizenship": "Any nationality", "open_to_non_citizens": "Yes", "nomination": "UVM campus review (Aug 1)", "campus_deadline": "Aug 1, 2027 (typical)", "national_deadline": "~Early Oct 2027", "deadline_sort": "2027-08-01", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://knight-hennessy.stanford.edu/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "Yes", "field_of_study": "Any field", "need_based": "No"}, {"id": "luce", "name": "Luce Scholars Program", "sponsor": "Henry Luce Foundation", "category": "Leadership; Professional placement abroad", "class_years": "Senior; Alumni", "where": "Abroad (Asia)", "value": "Stipend, language training, and professional placement in Asia", "value_max": null, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required (apply directly)", "campus_deadline": "None", "national_deadline": "2027-28 round closed Sep 8, 2026; next ~Sep 2027", "deadline_sort": "2027-09-07", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://hluce.org/programs/luce-scholars/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "For candidates with limited prior exposure to Asia.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "marshall", "name": "Marshall Scholarship", "sponsor": "Marshall Aid Commemoration Commission", "category": "Graduate study", "class_years": "Senior; Alumni", "where": "Abroad (UK)", "value": "Up to 2 years of fully funded graduate study in the UK", "value_max": null, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "UVM endorsement required", "campus_deadline": "Aug 1, 2027 (typical)", "national_deadline": "~Late Sep 2027", "deadline_sort": "2027-08-01", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.marshallscholarship.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "Yes", "field_of_study": "Any field", "need_based": "No"}, {"id": "mccall", "name": "McCall MacBain Scholarship", "sponsor": "McCall MacBain Foundation", "category": "Graduate study; Leadership", "class_years": "Senior; Alumni", "where": "Abroad (Canada, McGill)", "value": "Fully funded master's or professional degree at McGill", "value_max": null, "citizenship": "Open internationally", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Late Sep 2027", "deadline_sort": "2027-09-24", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://mccallmacbainscholars.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "grfp", "name": "NSF Graduate Research Fellowship (GRFP)", "sponsor": "National Science Foundation", "category": "Graduate study; Research", "class_years": "Senior; Graduate", "where": "U.S.", "value": "$37,000/yr stipend for 3 years + cost-of-education allowance", "value_max": 111000, "citizenship": "U.S. citizen, national, or permanent resident", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Closed Oct 19-23, 2026; next ~Oct 2027", "deadline_sort": "2027-10-19", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.nsf.gov/funding/initiatives/grfp", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Final-year undergraduates and first-year grad students in NSF-supported STEM fields.", "intent_form": null, "nomination_required": "No", "field_of_study": "STEM; Social sciences", "need_based": "No"}, {"id": "reu", "name": "NSF Research Experiences for Undergraduates (REU)", "sponsor": "National Science Foundation (host universities)", "category": "Research", "class_years": "First-year; Sophomore; Junior", "where": "U.S. (summer)", "value": "Paid 8-10 week summer research (stipend, often housing + travel)", "value_max": null, "citizenship": "U.S. citizen or permanent resident", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Varies by site, mostly Jan-Mar 2027", "deadline_sort": "2027-02-15", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.nsf.gov/funding/opportunities/reu-research-experiences-undergraduates", "contact": "Melissa Parr, Asst. Director for Undergraduate Research", "contact_email": "melissa.parr@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Hundreds of sites; each has its own deadline. Sorting uses a mid-February placeholder.", "intent_form": null, "nomination_required": "No", "field_of_study": "STEM; Social sciences", "need_based": "No"}, {"id": "pia", "name": "Princeton in Asia", "sponsor": "Princeton in Asia", "category": "Teaching abroad; Paid job placement", "class_years": "Senior; Alumni", "where": "Abroad (Asia)", "value": "Paid 1-2 year positions", "value_max": null, "citizenship": "Open to all citizenships", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Nov (2027-28 round likely closed); next ~Nov 2027", "deadline_sort": "2027-11-01", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.princetoninasia.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "piaf", "name": "Princeton in Africa", "sponsor": "Princeton in Africa", "category": "Public service; Paid job placement", "class_years": "Senior; Alumni", "where": "Abroad (Africa)", "value": "Paid yearlong service fellowship", "value_max": null, "citizenship": "Open to non-U.S. citizens (visa limits may apply)", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Late Oct (passed); next ~Oct 2027", "deadline_sort": "2027-10-25", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.princetoninafrica.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "pila", "name": "Princeton in Latin America", "sponsor": "Princeton in Latin America", "category": "Public service; Paid job placement", "class_years": "Senior; Alumni", "where": "Abroad (Latin America & Caribbean)", "value": "Paid one-year placement", "value_max": null, "citizenship": "Open to non-U.S. citizens (some placements limited)", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Early Nov (passed); next ~Nov 2027", "deadline_sort": "2027-11-03", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://pila-princeton.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Working Spanish or Portuguese required.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "horseshoe", "name": "Project Horseshoe Farm Community Health Fellowship", "sponsor": "Project Horseshoe Farm", "category": "Public service; Community health", "class_years": "Senior; Alumni", "where": "U.S.", "value": "One-year service fellowship with housing", "value_max": null, "citizenship": "Not stated on FOUR page", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Priority round late Oct (passed); later rounds possible", "deadline_sort": "2027-10-25", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.projecthsf.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "rhodes", "name": "Rhodes Scholarship", "sponsor": "Rhodes Trust", "category": "Graduate study", "class_years": "Senior; Alumni", "where": "Abroad (UK, Oxford)", "value": "Fully funded graduate study at Oxford (2+ years)", "value_max": null, "citizenship": "U.S. citizen; age limits apply", "open_to_non_citizens": "No", "nomination": "UVM endorsement required", "campus_deadline": "Aug 1, 2027 (typical)", "national_deadline": "~Early Oct 2027", "deadline_sort": "2027-08-01", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.rhodeshouse.ox.ac.uk/office-of-the-american-secretary/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "Yes", "field_of_study": "Any field", "need_based": "No"}, {"id": "schwarzman", "name": "Schwarzman Scholars", "sponsor": "Schwarzman Education Foundation", "category": "Graduate study; Leadership", "class_years": "Senior; Alumni", "where": "Abroad (China, Tsinghua)", "value": "Fully funded one-year master's", "value_max": null, "citizenship": "Any nationality", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Mid-Sep 2027", "deadline_sort": "2027-09-15", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.schwarzmanscholars.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "tapif", "name": "Teaching Assistant Program in France (TAPIF)", "sponsor": "French Ministry of Education", "category": "Teaching abroad", "class_years": "Senior; Alumni", "where": "Abroad (France)", "value": "Monthly stipend; 7-month teaching post", "value_max": null, "citizenship": "Not stated on FOUR page", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Mid-Jan 2027 (check site)", "deadline_sort": "2027-01-15", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.tapif.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Intermediate French required.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "usta", "name": "U.S. Teaching Assistantship in Austria", "sponsor": "Austrian Federal Ministry of Education (Fulbright Austria)", "category": "Teaching abroad", "class_years": "Senior; Alumni", "where": "Abroad (Austria)", "value": "Monthly stipend; 8-month teaching post", "value_max": null, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Mid-Jan 2027 (check site)", "deadline_sort": "2027-01-15", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.uvm.edu/honorscollege/four/other-fellowships", "official_url": "https://www.usta-austria.at/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "Yes", "notes": "Working German required.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "hollings", "name": "NOAA Hollings Undergraduate Scholarship", "sponsor": "NOAA", "category": "Undergraduate tuition; Research; Environment", "class_years": "Sophomore", "where": "U.S.", "value": "Up to $40,000: $9,500/yr for 2 years + paid 10-week NOAA internship", "value_max": 40000, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "Jan 31, 2027 (11:59 pm ET)", "deadline_sort": "2027-01-31", "deadline_status": "Confirmed", "link": "https://www.noaa.gov/office-education/hollings-scholarship", "official_url": "https://www.noaa.gov/office-education/hollings-scholarship", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "No (suggested addition)", "notes": "Graduating Dec 2028-Aug 2029. NOAA mission fields (science, engineering, policy, education).", "intent_form": null, "nomination_required": "No", "field_of_study": "STEM; Environment", "need_based": "No"}, {"id": "voyager", "name": "Voyager Scholarship for Public Service", "sponsor": "Obama Foundation", "category": "Undergraduate tuition; Public service; Travel", "class_years": "Sophomore", "where": "U.S.", "value": "Up to $50,000 tuition aid + $10,000 summer experience + travel stipend", "value_max": 50000, "citizenship": "Check obama.org", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "~Mid-Mar 2027 (2026 deadline was Mar 17)", "deadline_sort": "2027-03-17", "deadline_status": "Expected (last cycle / peer schools)", "link": "https://www.obama.org/programs/voyager-scholarship/", "official_url": "https://www.obama.org/programs/voyager-scholarship/", "contact": "Katie Alexander, Fellowships Advisor (undergraduate awards)", "contact_email": "catherine.c.alexander@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "No (suggested addition)", "notes": "Rising juniors with financial need and a public-service commitment.", "intent_form": null, "nomination_required": "No", "field_of_study": "Public service & policy", "need_based": "Yes"}, {"id": "soros", "name": "Paul & Daisy Soros Fellowships for New Americans", "sponsor": "Paul & Daisy Soros Fellowships", "category": "Graduate study", "class_years": "Senior; Alumni; Graduate", "where": "U.S.", "value": "Up to $90,000 over 2 years", "value_max": 90000, "citizenship": "Immigrants & children of immigrants (incl. green card holders, DACA)", "open_to_non_citizens": "Yes", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "2027 round closed Oct 29, 2026; next ~late Oct 2027", "deadline_sort": "2027-10-28", "deadline_status": "Closed this cycle; next round later in 2027", "link": "https://pdsoros.org/", "official_url": "https://pdsoros.org/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "No (suggested addition)", "notes": "One of the few major awards open to non-citizens. Age 30 or under.", "intent_form": null, "nomination_required": "No", "field_of_study": "Any field", "need_based": "No"}, {"id": "pickering-rangel", "name": "Pickering & Rangel Foreign Affairs Fellowships", "sponsor": "U.S. Dept. of State", "category": "Graduate study; Public service", "class_years": "Senior; Alumni", "where": "U.S. + overseas internships", "value": "Graduate funding + Foreign Service internships", "value_max": null, "citizenship": "U.S. citizen", "open_to_non_citizens": "No", "nomination": "Not required", "campus_deadline": "None", "national_deadline": "2026 cycle postponed by State Dept.; 2027 cycle not yet confirmed", "deadline_sort": "2027-09-15", "deadline_status": "Paused / uncertain", "link": "https://careers.state.gov/", "official_url": "https://careers.state.gov/", "contact": "Scott Clark, Asst. Director of Fellowships (post-bachelor's awards)", "contact_email": "scott.clark@uvm.edu", "fellowship_in_focus": "No", "on_four_site": "No (suggested addition)", "notes": "Leads to Foreign Service career. Check status before advising.", "intent_form": null, "nomination_required": "No", "field_of_study": "Public service & policy", "need_based": "No"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("data").textContent).rows;
+  var $ = function (id) { return document.getElementById(id); };
+  var sp = function (s) { return String(s || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var ok = function (u) { return /^https?:\/\//.test(u || ""); };
+  var asc = function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var fmt = function (iso) { var p = iso.split("-"); return MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; };
+  var iso = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  var today = iso(new Date()), in90 = iso(new Date(Date.now() + 90 * 864e5));
+  var days = function (d) { return Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 864e5); };
+  var CLOSED = "Closed this cycle; next round later in 2027", PAUSED = "Paused / uncertain";
+  var S = { q: "", field: "", year: "", cat: "", where: "", cit: "", nom: "", status: "", list: "", sort: "deadline" };
+  var count = function (f) { return DATA.filter(f).length; };
+
+  var soon = count(function (r) { return r.deadline_sort && r.deadline_sort >= today && r.deadline_sort <= in90 && r.deadline_status !== PAUSED; });
+  var nom = count(function (r) { return r.nomination_required === "Yes"; });
+  $("t-total").textContent = DATA.length;
+  $("t-focus").textContent = count(function (r) { return r.fellowship_in_focus === "Yes"; });
+  $("t-soon").textContent = soon;
+  $("t-nom").textContent = nom;
+  $("t-noncit").textContent = count(function (r) { return r.open_to_non_citizens === "Yes"; });
+  $("lede").append("This guide covers ", el("b", null, String(DATA.length)), " nationally competitive fellowships and scholarships. ",
+    el("b", null, String(soon)), " have a deadline in the next 90 days, and ", el("b", null, String(nom)),
+    " require a UVM nomination or campus review, which comes weeks or months before the national deadline.");
+
+  var cm = {};
+  DATA.forEach(function (r) { sp(r.category).forEach(function (c) { cm[c] = (cm[c] || 0) + 1; }); });
+  var CATS = Object.keys(cm).map(function (c) { return { c: c, n: cm[c] }; }).sort(function (a, b) { return b.n - a.n || asc(a.c, b.c); });
+  CATS.map(function (x) { return x.c; }).sort(asc).forEach(function (c) { $("g-cat").append(new Option(c, c)); });
+
+  function drawBars() {
+    var box = $("bars"); box.textContent = "";
+    var top = CATS.slice(0, 10), max = top[0] ? top[0].n : 1;
+    top.forEach(function (x) {
+      var b = el("button", "bar-row" + (S.cat && S.cat !== x.c ? " dim" : "")); b.type = "button";
+      b.setAttribute("aria-pressed", S.cat === x.c ? "true" : "false"); b.title = x.c + ": " + x.n + " fellowships";
+      var track = el("div", "bar-track"), pct = (x.n / max) * 85;
+      var fill = el("div", "bar-fill"); fill.style.width = pct + "%";
+      var val = el("span", "bar-val", String(x.n)); val.style.left = "calc(" + pct + "% + 6px)";
+      track.append(fill, val); b.append(el("span", "bar-label", x.c), track);
+      b.addEventListener("click", function () { S.cat = S.cat === x.c ? "" : x.c; $("g-cat").value = S.cat; render(); });
+      box.append(b);
+    });
+  }
+
+  (function drawNext() {
+    var up = DATA.filter(function (r) { return r.deadline_sort && r.deadline_sort >= today && r.deadline_status !== PAUSED; })
+      .sort(function (a, b) { return asc(a.deadline_sort, b.deadline_sort) || asc(a.name, b.name); }).slice(0, 9);
+    up.forEach(function (r) {
+      var est = r.deadline_status !== "Confirmed";
+      var li = el("li");
+      li.append(el("span", null, r.name), el("span", "when" + (est ? " warn" : ""),
+        (est ? "~" : "") + fmt(r.deadline_sort) + (r.nomination_required === "Yes" ? " (nomination req.)" : "") + " · " + days(r.deadline_sort) + " days"));
+      $("next").append(li);
+    });
+    if (!up.length) $("next").append(el("li", null, "No upcoming deadlines listed."));
+  })();
+
+  function filtered() {
+    var q = S.q.trim().toLowerCase();
+    var rows = DATA.filter(function (r) {
+      var w = String(r.where || "");
+      if (S.year && sp(r.class_years).indexOf(S.year) < 0) return false;
+      if (S.cat && sp(r.category).indexOf(S.cat) < 0) return false;
+      if (S.where === "us" && !/^U\.S\./.test(w)) return false;
+      if (S.where === "abroad" && !/Abroad|overseas/i.test(w)) return false;
+      if (S.field && sp(r.field_of_study).indexOf(S.field) < 0 && r.field_of_study !== "Any field") return false;
+      if (S.cit === "non" && r.open_to_non_citizens !== "Yes") return false;
+      if (S.cit === "need" && r.need_based !== "Yes") return false;
+      if (S.nom && r.nomination_required !== S.nom) return false;
+      if (S.status === "upcoming" && !(r.deadline_sort >= today && r.deadline_status !== CLOSED && r.deadline_status !== PAUSED)) return false;
+      if (S.status && S.status !== "upcoming" && r.deadline_status !== S.status) return false;
+      if (S.list === "focus" && r.fellowship_in_focus !== "Yes") return false;
+      if (q && [r.name, r.sponsor, r.category, r.field_of_study, r.where, r.notes, r.citizenship, r.value].join(" ").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var cmp = {
+      deadline: function (a, b) { return ((a.deadline_status === PAUSED) - (b.deadline_status === PAUSED)) || asc(a.deadline_sort || "9", b.deadline_sort || "9") || asc(a.name, b.name); },
+      value: function (a, b) { return ((a.value_max == null) - (b.value_max == null)) || ((b.value_max || 0) - (a.value_max || 0)) || asc(a.name, b.name); },
+      name: function (a, b) { return asc(a.name, b.name); }
+    }[S.sort];
+    return rows.slice().sort(cmp);
+  }
+
+  function link(href, text, cls) { var a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+
+  function renderRows() {
+    var rows = filtered(), tb = $("rows"); tb.textContent = "";
+    $("count").textContent = "Showing " + rows.length + " of " + DATA.length + " fellowships";
+    rows.forEach(function (r) {
+      var tr = el("tr"), td = function (cls) { var c = el("td", cls); tr.append(c); return c; };
+      var n = td("name");
+      n.append(ok(r.official_url) ? link(r.official_url, r.name) : document.createTextNode(r.name));
+      var tags = el("div");
+      if (r.fellowship_in_focus === "Yes") tags.append(el("span", "pill focus", "Fellowship in Focus"));
+      if (tags.children.length) n.append(tags);
+      n.append(el("span", "note", r.sponsor));
+      if (r.notes) n.append(el("span", "note", r.notes));
+      var ap = td("apply");
+      if (ok(r.official_url)) ap.append(link(r.official_url, "Program site ↗", "link primary"));
+      if (ok(r.link) && r.link !== r.official_url) ap.append(link(r.link, "UVM/FOUR page ↗", "link"));
+      if (ok(r.intent_form)) ap.append(link(r.intent_form, "UVM Intent to Apply ↗", "link"));
+      var wc = td("small"); sp(r.class_years).forEach(function (y) { wc.append(el("span", "pill", y)); }); if (r.need_based === "Yes") wc.append(el("span", "pill", "Financial need")); wc.append(el("span", "note", r.citizenship));
+      var cc = td("small"); sp(r.category).forEach(function (c) { cc.append(el("span", "pill", c)); }); cc.append(el("span", "note", "Fields: " + r.field_of_study), el("span", "note", r.where));
+      td("small").textContent = r.value;
+      var dl = td("dl"), s = r.deadline_status;
+      dl.append(el("div", null, "UVM campus: " + (r.campus_deadline || "None")), el("div", null, "National: " + r.national_deadline));
+      dl.append(el("span", "badge " + (s === "Confirmed" ? "ok" : s === PAUSED ? "bad" : s.indexOf("Expected") === 0 ? "warn" : "muted"), s));
+      dl.append(el("span", "note", (r.nomination_required === "Yes" ? "UVM nomination: " : "") + r.nomination));
+      var ct = td("contact"), em = String(r.contact_email || "");
+      if (/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(em)) { var a = el("a", null, em); a.href = "mailto:" + em; ct.append(a); }
+      if (r.contact) ct.append(el("span", "note", r.contact));
+      tb.append(tr);
+    });
+    if (!rows.length) { var tr = el("tr"), c = el("td", null, "No fellowships match these filters."); c.colSpan = 7; tr.append(c); tb.append(tr); }
+  }
+
+  function render() { drawBars(); renderRows(); }
+  [["g-q","q","input"],["g-field","field","change"],["g-year","year","change"],["g-cat","cat","change"],["g-where","where","change"],["g-cit","cit","change"],
+   ["g-nom","nom","change"],["g-status","status","change"],["g-list","list","change"],["g-sort","sort","change"]].forEach(function (b) {
+    $(b[0]).addEventListener(b[2], function () { S[b[1]] = $(b[0]).value; render(); });
+  });
+  $("g-reset").addEventListener("click", function () {
+    S = { q: "", field: "", year: "", cat: "", where: "", cit: "", nom: "", status: "", list: "", sort: "deadline" };
+    ["g-q","g-field","g-year","g-cat","g-where","g-cit","g-nom","g-status","g-list"].forEach(function (id) { $(id).value = ""; });
+    $("g-sort").value = "deadline"; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
